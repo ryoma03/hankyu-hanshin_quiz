@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阪急阪神グループ 会社テスト 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --maroon: #6B1E3A;
+    --maroon-dark: #4A1228;
+    --maroon-light: #922850;
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --cream: #FAF7F2;
+    --navy: #1A2744;
+    --text: #1C1C1C;
+    --text-light: #666;
+    --correct: #1A7A4A;
+    --correct-bg: #E6F7EE;
+    --wrong: #B52A2A;
+    --wrong-bg: #FDEAEA;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── decorative background ── */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 340px;
+    background: linear-gradient(135deg, var(--maroon-dark) 0%, var(--maroon) 50%, var(--maroon-light) 100%);
+    z-index: 0;
+    clip-path: ellipse(120% 100% at 50% 0%);
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(201,168,76,0.07) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(201,168,76,0.05) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 16px 60px;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    padding: 36px 0 28px;
+    color: white;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: rgba(201,168,76,0.25);
+    border: 1px solid rgba(201,168,76,0.5);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .header h1 {
+    font-size: clamp(22px, 5vw, 32px);
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: -0.5px;
+  }
+
+  .header h1 span {
+    color: var(--gold-light);
+  }
+
+  .header p {
+    margin-top: 8px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 300;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 32px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+    padding: 32px 28px;
+    margin-bottom: 16px;
+  }
+
+  /* ── Start Screen ── */
+  #start-screen .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .logo-mark {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--maroon), var(--maroon-light));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-light);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .start-title {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .start-sub {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 24px 0;
+  }
+
+  .stat-box {
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--maroon);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+
+  .settings-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .count-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .count-btn {
+    flex: 1;
+    min-width: 60px;
+    padding: 10px 0;
+    border: 2px solid #E0D9D0;
+    border-radius: 10px;
+    background: white;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text-light);
+    transition: all 0.18s ease;
+  }
+
+  .count-btn.active {
+    border-color: var(--maroon);
+    background: var(--maroon);
+    color: white;
+  }
+
+  .start-btn {
+    width: 100%;
+    margin-top: 24px;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--maroon) 0%, var(--maroon-light) 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 16px rgba(107,30,58,0.3);
+  }
+
+  .start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(107,30,58,0.4);
+  }
+
+  .start-btn:active { transform: translateY(0); }
+
+  /* ── Progress ── */
+  .progress-area {
+    margin-bottom: 20px;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .q-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .score-label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.8);
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── Quiz Card ── */
+  .category-tag {
+    display: inline-block;
+    background: rgba(107,30,58,0.08);
+    color: var(--maroon);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+
+  .q-number {
+    font-size: 11px;
+    color: var(--text-light);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .q-text {
+    font-size: 15px;
+    line-height: 1.75;
+    font-weight: 500;
+    color: var(--text);
+    border-left: 3px solid var(--gold);
+    padding-left: 14px;
+  }
+
+  /* ── Options ── */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 500px) {
+    .options-grid { grid-template-columns: 1fr; }
+    .card { padding: 24px 18px; }
+  }
+
+  .option-btn {
+    padding: 14px 16px;
+    border: 2px solid #E8E0D8;
+    border-radius: 12px;
+    background: white;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+    transition: all 0.18s ease;
+    line-height: 1.4;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    word-break: break-all;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--maroon);
+    background: rgba(107,30,58,0.04);
+    transform: translateY(-1px);
+  }
+
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    background: #F0EAE3;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-light);
+    transition: all 0.18s;
+  }
+
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+    color: var(--correct);
+  }
+
+  .option-btn.correct .option-letter {
+    background: var(--correct);
+    color: white;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-bg);
+    color: var(--wrong);
+  }
+
+  .option-btn.wrong .option-letter {
+    background: var(--wrong);
+    color: white;
+  }
+
+  .option-btn.dim {
+    opacity: 0.4;
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  /* ── Feedback ── */
+  .feedback {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .feedback.show { display: flex; }
+
+  .feedback.correct-fb {
+    background: var(--correct-bg);
+    color: var(--correct);
+    border: 1px solid rgba(26,122,74,0.2);
+  }
+
+  .feedback.wrong-fb {
+    background: var(--wrong-bg);
+    color: var(--wrong);
+    border: 1px solid rgba(181,42,42,0.2);
+  }
+
+  .feedback-icon { font-size: 20px; flex-shrink: 0; }
+
+  .next-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 14px;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    display: none;
+    transition: all 0.2s;
+  }
+
+  .next-btn.show { display: block; animation: fadeIn 0.3s ease; }
+  .next-btn:hover { background: #263360; }
+
+  /* ── Result Screen ── */
+  #result-screen { display: none; }
+
+  .result-header {
+    text-align: center;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #EDE8E1;
+    margin-bottom: 24px;
+  }
+
+  .result-emoji { font-size: 52px; margin-bottom: 8px; }
+
+  .result-rank {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--maroon);
+    margin-bottom: 4px;
+  }
+
+  .score-display {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+    margin: 16px 0;
+  }
+
+  .score-big {
+    font-size: 72px;
+    font-weight: 900;
+    color: var(--maroon);
+    line-height: 1;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: -2px;
+  }
+
+  .score-total {
+    font-size: 28px;
+    color: var(--text-light);
+    font-family: 'Bebas Neue', sans-serif;
+  }
+
+  .score-pct {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+
+  .result-bar-wrap {
+    background: #F0EAE3;
+    border-radius: 8px;
+    height: 12px;
+    margin: 12px 0;
+    overflow: hidden;
+  }
+
+  .result-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--maroon), var(--maroon-light));
+    border-radius: 8px;
+    transition: width 1s ease;
+  }
+
+  .result-detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .detail-box {
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .detail-num {
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .detail-num.green { color: var(--correct); }
+  .detail-num.red { color: var(--wrong); }
+
+  .detail-label {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+
+  .review-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-light);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .review-item {
+    padding: 14px 0;
+    border-bottom: 1px solid #EDE8E1;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .review-q { color: var(--text-light); margin-bottom: 4px; font-size: 12px; }
+
+  .review-answer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .review-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .review-dot.ok { background: var(--correct); }
+  .review-dot.ng { background: var(--wrong); }
+
+  .review-company { font-weight: 700; }
+
+  .review-user-ans {
+    font-size: 12px;
+    color: var(--wrong);
+    margin-top: 3px;
+    padding-left: 16px;
+  }
+
+  .retry-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .btn-outline {
+    flex: 1;
+    padding: 14px;
+    border: 2px solid var(--maroon);
+    border-radius: 12px;
+    background: white;
+    color: var(--maroon);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-outline:hover { background: rgba(107,30,58,0.05); }
+
+  .btn-primary {
+    flex: 1;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--maroon) 0%, var(--maroon-light) 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(107,30,58,0.3);
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-area { animation: fadeIn 0.35s ease; }
+
+  /* ── hidden ── */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="header-badge">Hankyu Hanshin Holdings Group</div>
+    <h1>グループ会社<span>テスト</span><br>2026</h1>
+    <p>事業内容から会社名を当てよう</p>
+  </div>
+
+  <!-- ── START SCREEN ── -->
+  <div id="start-screen">
+    <div class="card">
+      <div class="logo-row">
+        <div class="logo-mark">HH</div>
+        <div>
+          <div class="start-title">グループ会社 識別テスト</div>
+          <div class="start-sub">新入社員向け学習ツール 2026年度版</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-num">67</div>
+          <div class="stat-label">収録企業数</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">7</div>
+          <div class="stat-label">事業カテゴリ</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">4択</div>
+          <div class="stat-label">出題形式</div>
+        </div>
+      </div>
+
+      <div class="settings-label">問題数を選択</div>
+      <div class="count-selector">
+        <button class="count-btn" data-n="10">10問</button>
+        <button class="count-btn active" data-n="20">20問</button>
+        <button class="count-btn" data-n="30">30問</button>
+        <button class="count-btn" data-n="67">全問</button>
+      </div>
+
+      <button class="start-btn" onclick="startQuiz()">テスト開始 →</button>
+    </div>
+  </div>
+
+  <!-- ── QUIZ SCREEN ── -->
+  <div id="quiz-screen" class="hidden">
+    <div class="progress-area">
+      <div class="progress-meta">
+        <span class="q-label" id="q-label">問題 1 / 20</span>
+        <span class="score-label" id="score-label">正解: 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="card quiz-area" id="quiz-card">
+      <div class="category-tag" id="category-tag">都市交通</div>
+      <div class="q-number" id="q-number">Q1</div>
+      <div class="q-text" id="q-text">事業概要がここに表示されます</div>
+    </div>
+
+    <div class="card">
+      <div class="options-grid" id="options-grid"></div>
+      <div class="feedback" id="feedback">
+        <span class="feedback-icon" id="feedback-icon"></span>
+        <span id="feedback-text"></span>
+      </div>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()">次の問題へ →</button>
+    </div>
+  </div>
+
+  <!-- ── RESULT SCREEN ── -->
+  <div id="result-screen">
+    <div class="card">
+      <div class="result-header">
+        <div class="result-emoji" id="result-emoji">🎉</div>
+        <div class="result-rank" id="result-rank">素晴らしい！</div>
+        <div class="score-display">
+          <div class="score-big" id="score-big">0</div>
+          <div class="score-total" id="score-total">/ 20</div>
+        </div>
+        <div class="result-bar-wrap">
+          <div class="result-bar-fill" id="result-bar-fill" style="width:0%"></div>
+        </div>
+        <div class="score-pct" id="score-pct">正答率 0%</div>
+      </div>
+
+      <div class="result-detail">
+        <div class="detail-box">
+          <div class="detail-num green" id="correct-count">0</div>
+          <div class="detail-label">✓ 正解</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-num red" id="wrong-count">0</div>
+          <div class="detail-label">✗ 不正解</div>
+        </div>
+      </div>
+
+      <div class="review-title">📋 問題の振り返り</div>
+      <div id="review-list"></div>
+
+      <div class="retry-row">
+        <button class="btn-outline" onclick="goHome()">← ホームへ</button>
+        <button class="btn-primary" onclick="retryQuiz()">もう一度 →</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const COMPANIES = [
+  {name:"阪急電鉄(株)",core:"都市交通",desc:"都市交通事業、エンタテインメント事業、不動産事業"},
+  {name:"阪神電気鉄道(株)",core:"都市交通",desc:"鉄道事業、不動産事業、スポーツ・レジャー事業"},
+  {name:"アルナ車両(株)",core:"都市交通",desc:"車両事業、整備事業"},
+  {name:"北大阪急行電鉄(株)",core:"都市交通",desc:"鉄道事業（北大阪急行電鉄）"},
+  {name:"丹後海陸交通(株)",core:"都市交通",desc:"自動車・船舶・鋼索鉄道及び索道による運送事業、自動車運転請負業務、自動車の修理業・土地建物の賃貸、レストラン、物品販売、旅行業務等"},
+  {name:"能勢電鉄(株)",core:"都市交通",desc:"鉄道事業（能勢電鉄）"},
+  {name:"阪急設計コンサルタント(株)",core:"都市交通",desc:"建設事業の相談・指導、都市計画・地域開発の調査・設計、鉄道・建築物・電気施設のメンテナンス設計および工事監理等"},
+  {name:"阪急タクシー(株)",core:"都市交通",desc:"不動産賃貸、宝塚LPガス充填所、駐輪場（池田・蛍池・宝塚）、モータープール、寝具乾燥業、看板広告掲出"},
+  {name:"阪急電気テック（株）",core:"都市交通",desc:"電気工事及び電気工事用品の販売、電気通信工事、土木建設工事、鉄筋コンクリート柱・鉄塔・鉄構・各種鉄骨工事"},
+  {name:"(株)阪急ドライビングスクール服部緑地",core:"都市交通",desc:"自動車運転技術の教習、自動車整備技術の教習"},
+  {name:"阪急バス(株)",core:"都市交通",desc:"自動車運送事業及び自動車整備事業、一般旅客自動車運送事業の管理受託、自動車リース事業、貸ビル及びモータープールの経営"},
+  {name:"(株)阪急阪神エムテック",core:"都市交通",desc:"自動車整備業、自動車販売業等"},
+  {name:"(株)阪急阪神電気システム",core:"都市交通",desc:"電気設備、電気通信設備及び機械器具の保守・管理等"},
+  {name:"阪神車両メンテナンス(株)",core:"都市交通",desc:"鉄道車両の定期検査・各種検査の請負、鉄道車両の清掃・整備、鉄道車両の設計・製作・修理・販売、鉄道車両用品の製作・販売等"},
+  {name:"(株)阪神ステーションネット",core:"都市交通",desc:"定期券販売事業、駐輪場事業、旅行事業、宝くじ販売事業、賃貸事業等"},
+  {name:"阪神タクシー(株)",core:"都市交通",desc:"一般乗用旅客自動車運送事業、不動産賃貸、LPガス充填所"},
+  {name:"阪神バス(株)",core:"都市交通",desc:"一般乗合旅客自動車運送事業（路線バス・空港バス・高速バス）、一般貸切旅客自動車運送事業、不動産賃貸業"},
+  {name:"リッツ(株)",core:"都市交通",desc:"航空旅客の案内・手荷物取り扱い業務、リムジンバスの運営、建物及び車両清掃業務"},
+  {name:"阪急阪神不動産(株)",core:"不動産",desc:"住宅関連事業、不動産賃貸事業、不動産開発事業、まちづくり（再開発・都市マネジメント）事業、海外事業、資産活用・不動産相談"},
+  {name:"(株)天橋立ホテル",core:"不動産",desc:"ホテル・旅館の経営及び運営受託、食堂・宴会場・売店・スポーツ・娯楽施設・駐車場その他観光施設の経営及び運営受託等"},
+  {name:"(株)有馬ビューホテル",core:"不動産",desc:"浴場・旅館・貸席業及び料理屋の経営及び運営受託、スポーツ・娯楽施設並びに駐車場の経営及び運営受託、食堂・売店の経営及び運営受託等"},
+  {name:"大阪ダイヤモンド地下街(株)",core:"不動産",desc:"商業施設の企画・開発・運営管理・リニューアル・テナント誘致及びその受託"},
+  {name:"(株)呉阪急ホテル",core:"不動産",desc:"ホテルの経営及び運営受託"},
+  {name:"(株)阪急仁川スポーツガーデン",core:"不動産",desc:"テニスクラブその他スポーツ、娯楽ならびに観光施設の経営"},
+  {name:"阪急阪神クリーンサービス(株)",core:"不動産",desc:"各種施設の清掃管理"},
+  {name:"(株)阪急阪神ハウジングサポート",core:"不動産",desc:"マンション・ビルなど不動産の管理、建物付帯設備の保守管理、建築物内外の清掃業務、土木建築工事の設計・請負・監理、警備業"},
+  {name:"阪急阪神ビルマネジメント(株)",core:"不動産",desc:"プロパティマネジメント事業、ビルマネジメント事業、工事事業"},
+  {name:"(株)阪急阪神ホテルズ",core:"不動産",desc:"ホテルの経営および運営受託、フランチャイズチェーンホテルへの経営・技術指導、食堂・売店・貸店舗・宴会場の経営および運営受託"},
+  {name:"阪急阪神リート投信(株)",core:"不動産",desc:"金融商品取引業（投資運用業）"},
+  {name:"(株)ウエルネス阪神",core:"エンタテインメント",desc:"スポーツクラブ事業、スタジアム事業、ディッピンドッツ・アイス事業"},
+  {name:"(株)梅田芸術劇場",core:"エンタテインメント",desc:"劇場・ホールの運営及び管理、演劇・音楽会・映画の興行、興行の企画・制作及び請負"},
+  {name:"(株)宝塚クリエイティブアーツ",core:"エンタテインメント",desc:"ブルーレイ・CD等の制作・販売、宝塚歌劇専門チャンネル「TAKARAZUKA SKY STAGE」の番組制作・運営、舞台のライブ中継・配信、オリジナルグッズ制作、雑誌等の出版・販売、専属オーケストラの運営等"},
+  {name:"(株)宝塚舞台",core:"エンタテインメント",desc:"各種舞台の企画・演出・製作・運営及び管理、舞台衣裳・舞台装飾のデザイン・製作並びにその賃貸、劇場・ホール・テレビスタジオ等の美術・照明・音響の企画・演出"},
+  {name:"(株)タカラヅカ・ライブ・ネクスト",core:"エンタテインメント",desc:"宝塚歌劇OGによる公演・ショー等の企画・制作、プロモーションおよびマネジメント等"},
+  {name:"(株)阪神コンテンツリンク",core:"エンタテインメント",desc:"外国人芸能人の招へい及びそれに関する請負業、広告代理店業務、看板及び標識類の製作、ジャズクラブの経営等"},
+  {name:"(株)阪神タイガース",core:"エンタテインメント",desc:"プロ野球興行、物品販売及びサービスの提供"},
+  {name:"六甲山観光(株)",core:"エンタテインメント",desc:"鉄道事業・索道事業・旅客自動車運送事業、遊園地・博物館・植物園・スポーツ提供施設の経営、遊技場の経営等"},
+  {name:"アイテック阪急阪神(株)",core:"情報・通信",desc:"交通システム、エンタープライズソリューション、インターネットソリューション、医療システム、スマートビルシステム、地域BWA・あんしんサービス、ネットワークインフラソリューション、システム開発受託、コールセンター"},
+  {name:"(株)アールワークス",core:"情報・通信",desc:"マネージドクラウド事業（システム監視・運用サービス）、ソフトウェア事業（ソフトウェア開発・販売）"},
+  {name:"(株)エフエム・キタ",core:"情報・通信",desc:"コミュニティ放送番組の企画・編成・制作・放送業務等"},
+  {name:"(株)日本プロテック",core:"情報・通信",desc:"電子計算機等の販売、電子計算機ソフトウェアの開発と販売等"},
+  {name:"阪神ケーブルエンジニアリング(株)",core:"情報・通信",desc:"電気通信工事業、電気工事業、認定電気通信事業（全部認定）、登録検査等事業"},
+  {name:"姫路ケーブルテレビ(株)",core:"情報・通信",desc:"ケーブルテレビ事業、有線テレビジョン放送事業、第一種電気通信事業"},
+  {name:"(株)ベイ・コミュニケーションズ",core:"情報・通信",desc:"登録一般（有線テレビジョン）放送事業、電気通信事業"},
+  {name:"(株)ミマモルメ",core:"情報・通信",desc:"あんしん事業：見守りサービス「ミマモルメ」、教育事業：ロボット・プログラミング教室「プログラボ」"},
+  {name:"ユミルリンク(株)",core:"情報・通信",desc:"メッセージングソリューション事業"},
+  {name:"BAN-BANネットワークス(株)",core:"情報・通信",desc:"ケーブルテレビ事業、ケーブルインターネット事業、ケーブル電話事業"},
+  {name:"(株)阪急交通社",core:"旅行",desc:"旅行業法に基づく旅行業、内外の航空・船舶・鉄道・バス等の運輸機関の貨客販売代理店業、損害保険代理業、両替商等"},
+  {name:"(株)阪急トラベルサポート",core:"旅行",desc:"派遣事業・BPO、職業紹介事業、旅行事業、旅行サポート事業"},
+  {name:"(株)阪急阪神ビジネストラベル",core:"旅行",desc:"海外及び国内出張に関するコンサルティング、海外及び国内航空券・乗車券類の販売、インセンティブツアーなど企業内グループ旅行の企画手配等"},
+  {name:"(株)阪急阪神エクスプレス",core:"国際輸送",desc:"国際航空貨物輸送、国際海上貨物輸送、通関業、国内輸送、ロジスティクス"},
+  {name:"(株)阪急阪神ロジパートナーズ",core:"国際輸送",desc:"貨物自動車運送事業、梱包業、航空貨物の管理請負業務"},
+  {name:"(株)あしすと阪急阪神",core:"その他",desc:"建物内外の保守管理清掃業、印刷及び製本業等"},
+  {name:"(株)ウェルビーイング阪急阪神",core:"その他",desc:"沿線コミュニティデザイン事業、健康・いきがいコンテンツ事業、リハビリ特化型デイサービス事業、介護情報地域連携サービス事業"},
+  {name:"オーエス(株)",core:"その他",desc:"エンタメ・サービス事業（映画、飲食・アミューズメント）、不動産事業（賃貸・販売）"},
+  {name:"オーエス・シネマブラザーズ（株）",core:"その他",desc:"映画館の経営並びにその運営の請負、映画の製作並びにその配給、映画の売買・賃貸借、演劇・映画その他各種興行"},
+  {name:"関西テレビ放送(株)",core:"その他",desc:"放送法に基づく基幹放送事業及び一般放送事業"},
+  {name:"(株)ステーションネットワーク関西",core:"その他",desc:"ATM（現金自動預入払出機）の設置・運用・保守管理、ATMのネットワーク等を利用した金融サービス提供に関する事務受託等"},
+  {name:"中央電設(株)",core:"その他",desc:"電気工事及び計装工事の設計及び請負、暖・冷房工事及び給排水衛生工事の設計及び請負等"},
+  {name:"(株)阪急阪神カード",core:"その他",desc:"クレジット機能、交通乗車機能を搭載した多機能型ICカードの発行等"},
+  {name:"(株)阪急阪神ビジネスアソシエイト",core:"その他",desc:"企業における経理業務の受託、企業における人事・労務・福利厚生等業務の受託"},
+  {name:"阪急阪神保険サービス(株)",core:"その他",desc:"損害保険代理店業務、生命保険の募集に関する業務"},
+  {name:"阪急阪神マーケィングソリューションズ(株)",core:"その他",desc:"広告代理業、広告・宣伝・販促並びにパッケージ・包装資材等の企画・デザイン・印刷・制作等"},
+  {name:"(株)阪急メディアックス",core:"その他",desc:"葬儀の企画及び施行、エテルノ西宮での法要の企画及び施行、葬儀の事前相談などの対応、アフターサービス全般"},
+  {name:"阪神園芸(株)",core:"その他",desc:"環境緑化工事の施工及び維持管理、運動施設工事の施工及び維持管理、観葉植物のリース"},
+  {name:"(株)ハンシン建設",core:"その他",desc:"土木・建築及び電気工事の請負、土木・建築工事の企画・調査・測量・設計・監理及びコンサルティング業務"},
+  {name:"(株)ライフデザイン阪急阪神",core:"その他",desc:"阪急阪神ホールディングスグループにおける各種新規事業のインキュベーション（テストマーケティング及び事業立上げから自立までの運営）"}
+];
+
+const LETTERS = ['A','B','C','D'];
+
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+let selectedN = 20;
+let results = [];
+
+// ── count selector ──
+document.querySelectorAll('.count-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    selectedN = parseInt(this.dataset.n);
+  });
+});
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  const shuffled = shuffle(COMPANIES);
+  const n = Math.min(selectedN, COMPANIES.length);
+  questions = shuffled.slice(0, n);
+  current = 0;
+  score = 0;
+  answered = false;
+  results = [];
+
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').classList.remove('hidden');
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const total = questions.length;
+
+  // progress
+  document.getElementById('q-label').textContent = `問題 ${current + 1} / ${total}`;
+  document.getElementById('score-label').textContent = `正解: ${score}`;
+  document.getElementById('progress-fill').style.width = `${(current / total) * 100}%`;
+
+  // question
+  document.getElementById('category-tag').textContent = q.core;
+  document.getElementById('q-number').textContent = `Q${current + 1}`;
+  document.getElementById('q-text').textContent = q.desc;
+
+  // options: 1 correct + 3 wrong
+  const wrong = shuffle(COMPANIES.filter(c => c.name !== q.name)).slice(0, 3);
+  const options = shuffle([q, ...wrong]);
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.dataset.name = opt.name;
+    btn.innerHTML = `<span class="option-letter">${LETTERS[i]}</span><span>${opt.name}</span>`;
+    btn.addEventListener('click', () => selectOption(btn, q.name));
+    grid.appendChild(btn);
+  });
+
+  // reset feedback
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  document.getElementById('next-btn').className = 'next-btn';
+  answered = false;
+
+  // re-animate card
+  const card = document.getElementById('quiz-card');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeIn 0.35s ease';
+}
+
+function selectOption(btn, correctName) {
+  if (answered) return;
+  answered = true;
+
+  const chosen = btn.dataset.name;
+  const isCorrect = chosen === correctName;
+
+  if (isCorrect) score++;
+
+  // style all buttons
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.name === correctName) {
+      b.classList.add('correct');
+    } else if (b === btn && !isCorrect) {
+      b.classList.add('wrong');
+    } else {
+      b.classList.add('dim');
+    }
+  });
+
+  // feedback
+  const fb = document.getElementById('feedback');
+  if (isCorrect) {
+    fb.className = 'feedback correct-fb show';
+    document.getElementById('feedback-icon').textContent = '✅';
+    document.getElementById('feedback-text').textContent = '正解！ その通りです！';
+  } else {
+    fb.className = 'feedback wrong-fb show';
+    document.getElementById('feedback-icon').textContent = '❌';
+    document.getElementById('feedback-text').textContent = `不正解… 正解は「${correctName}」でした。`;
+  }
+
+  document.getElementById('score-label').textContent = `正解: ${score}`;
+  document.getElementById('next-btn').className = 'next-btn show';
+
+  // store result
+  results.push({ q: questions[current], chosen, isCorrect });
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').classList.add('hidden');
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+
+  // rank
+  let emoji, rank;
+  if (pct === 100) { emoji = '🏆'; rank = '完璧！パーフェクトです！'; }
+  else if (pct >= 80) { emoji = '🎉'; rank = '優秀！よくできました！'; }
+  else if (pct >= 60) { emoji = '😊'; rank = 'まずまず！もう少し！'; }
+  else if (pct >= 40) { emoji = '📚'; rank = 'まだまだ！復習しよう！'; }
+  else { emoji = '💪'; rank = '頑張れ！一緒に覚えよう！'; }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-rank').textContent = rank;
+  document.getElementById('score-big').textContent = score;
+  document.getElementById('score-total').textContent = `/ ${total}`;
+  document.getElementById('score-pct').textContent = `正答率 ${pct}%`;
+  document.getElementById('correct-count').textContent = score;
+  document.getElementById('wrong-count').textContent = total - score;
+
+  // bar animation
+  setTimeout(() => {
+    document.getElementById('result-bar-fill').style.width = `${pct}%`;
+  }, 100);
+
+  // review
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  results.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    div.innerHTML = `
+      <div class="review-q">Q${i+1}｜${r.q.core}｜${r.q.desc.slice(0,40)}…</div>
+      <div class="review-answer">
+        <span class="review-dot ${r.isCorrect ? 'ok' : 'ng'}"></span>
+        <span class="review-company">${r.q.name}</span>
+      </div>
+      ${!r.isCorrect ? `<div class="review-user-ans">あなたの回答：${r.chosen}</div>` : ''}
+    `;
+    list.appendChild(div);
+  });
+
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+  rs.style.animation = 'fadeIn 0.4s ease';
+}
+
+function retryQuiz() {
+  startQuiz();
+}
+
+function goHome() {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('start-screen').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
